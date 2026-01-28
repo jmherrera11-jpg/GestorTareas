@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GestorTareas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gestor de Tareas</a> &gt; <a href="index.source.html" class="el_package">controlador</a> &gt; <span class="el_source">GestorTareas.java</span></div><h1>GestorTareas.java</h1><pre class="source lang-java linenums">package controlador;
+
+import modelo.Tarea;
+import modelo.Prioridad;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+public class GestorTareas {
+    private List&lt;Tarea&gt; tareas;
+    private ValidadorTarea validador;
+    
+<span class="fc" id="L15">    public GestorTareas() {</span>
+<span class="fc" id="L16">        this.tareas = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L17">        this.validador = new ValidadorTarea();</span>
+<span class="fc" id="L18">    }</span>
+    
+    public boolean agregarTarea(Tarea tarea) {
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (tarea == null || !validador.validarTareaCompleta(tarea)) {</span>
+<span class="fc" id="L22">            return false;</span>
+        }
+        
+        // Verificar que no exista una tarea con el mismo ID
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (obtenerTareaPorId(tarea.getId()).isPresent()) {</span>
+<span class="fc" id="L27">            return false;</span>
+        }
+        
+<span class="fc" id="L30">        return tareas.add(tarea);</span>
+    }
+    
+    public boolean eliminarTarea(String id) {
+<span class="fc bfc" id="L34" title="All 4 branches covered.">        if (id == null || id.trim().isEmpty()) {</span>
+<span class="fc" id="L35">            return false;</span>
+        }
+        
+<span class="fc" id="L38">        return tareas.removeIf(t -&gt; t.getId().equals(id.trim()));</span>
+    }
+    
+    public Optional&lt;Tarea&gt; obtenerTareaPorId(String id) {
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (id == null || id.trim().isEmpty()) {</span>
+<span class="nc" id="L43">            return Optional.empty();</span>
+        }
+        
+<span class="fc" id="L46">        return tareas.stream()</span>
+<span class="fc" id="L47">                .filter(t -&gt; t.getId().equals(id.trim()))</span>
+<span class="fc" id="L48">                .findFirst();</span>
+    }
+    
+    public List&lt;Tarea&gt; obtenerTareasPorPrioridad(Prioridad prioridad) {
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (prioridad == null) {</span>
+<span class="nc" id="L53">            return new ArrayList&lt;&gt;();</span>
+        }
+        
+<span class="fc" id="L56">        return tareas.stream()</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">                .filter(t -&gt; t.getPrioridad() == prioridad)</span>
+<span class="fc" id="L58">                .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;Tarea&gt; obtenerTareasPendientes() {
+<span class="fc" id="L62">        return tareas.stream()</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                .filter(t -&gt; !t.isCompletada())</span>
+<span class="fc" id="L64">                .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;Tarea&gt; obtenerTareasVencidas() {
+<span class="fc" id="L68">        return tareas.stream()</span>
+<span class="fc" id="L69">                .filter(Tarea::estaVencida)</span>
+<span class="fc" id="L70">                .collect(Collectors.toList());</span>
+    }
+    
+    public boolean marcarTareaCompletada(String id) {
+<span class="fc" id="L74">        Optional&lt;Tarea&gt; tarea = obtenerTareaPorId(id);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (tarea.isPresent()) {</span>
+<span class="fc" id="L76">            tarea.get().marcarCompletada();</span>
+<span class="fc" id="L77">            return true;</span>
+        }
+<span class="fc" id="L79">        return false;</span>
+    }
+    
+    public int getTotalTareas() {
+<span class="fc" id="L83">        return tareas.size();</span>
+    }
+    
+    public int getTareasCompletadas() {
+<span class="fc" id="L87">        return (int) tareas.stream()</span>
+<span class="fc" id="L88">                .filter(Tarea::isCompletada)</span>
+<span class="fc" id="L89">                .count();</span>
+    }
+    
+    public double getPorcentajeCompletadas() {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (tareas.isEmpty()) {</span>
+<span class="fc" id="L94">            return 0.0;</span>
+        }
+<span class="fc" id="L96">        return (getTareasCompletadas() * 100.0) / tareas.size();</span>
+    }
+    
+    public List&lt;Tarea&gt; getTodasTareas() {
+<span class="fc" id="L100">        return new ArrayList&lt;&gt;(tareas);</span>
+    }
+    
+    public void limpiarTareasCompletadas() {
+<span class="fc" id="L104">        tareas.removeIf(Tarea::isCompletada);</span>
+<span class="fc" id="L105">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

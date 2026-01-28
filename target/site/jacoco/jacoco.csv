@@ -1,0 +1,6 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Gestor de Tareas,controlador,ValidadorTarea,0,112,1,31,0,25,1,21,0,6
+Gestor de Tareas,controlador,GestorTareas,6,176,3,21,2,41,3,26,0,17
+Gestor de Tareas,vista,VentanaGestorTareas,291,492,26,6,79,94,25,7,11,5
+Gestor de Tareas,modelo,Tarea,14,150,8,20,2,37,9,21,1,15
+Gestor de Tareas,modelo,Prioridad,0,27,0,0,0,5,0,1,0,1

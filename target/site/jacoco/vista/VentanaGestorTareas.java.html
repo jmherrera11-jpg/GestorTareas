@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VentanaGestorTareas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gestor de Tareas</a> &gt; <a href="index.source.html" class="el_package">vista</a> &gt; <span class="el_source">VentanaGestorTareas.java</span></div><h1>VentanaGestorTareas.java</h1><pre class="source lang-java linenums">package vista;
+
+import modelo.Tarea;
+import modelo.Prioridad;
+import controlador.GestorTareas;
+import controlador.ValidadorTarea;
+import javax.swing.*;
+import java.awt.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
+public class VentanaGestorTareas extends JFrame {
+    private GestorTareas gestor;
+    private ValidadorTarea validador;
+    private DefaultListModel&lt;String&gt; listModel;
+    private JList&lt;String&gt; tareasList;
+    private JTextField tituloField;
+    private JTextArea descripcionArea;
+    private JComboBox&lt;Prioridad&gt; prioridadCombo;
+    private JTextField fechaField;
+    private JLabel estadisticasLabel;
+    
+<span class="fc" id="L24">    public VentanaGestorTareas() {</span>
+<span class="fc" id="L25">        this.gestor = new GestorTareas();</span>
+<span class="fc" id="L26">        this.validador = new ValidadorTarea();</span>
+<span class="fc" id="L27">        initComponents();</span>
+<span class="fc" id="L28">    }</span>
+    
+    private void initComponents() {
+<span class="fc" id="L31">        setTitle(&quot;Gestor de Tareas&quot;);</span>
+<span class="fc" id="L32">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="fc" id="L33">        setSize(800, 600);</span>
+<span class="fc" id="L34">        setLayout(new BorderLayout(10, 10));</span>
+        
+        // Panel superior para entrada de datos
+<span class="fc" id="L37">        JPanel inputPanel = new JPanel(new GridBagLayout());</span>
+<span class="fc" id="L38">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="fc" id="L39">        gbc.insets = new Insets(5, 5, 5, 5);</span>
+<span class="fc" id="L40">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+        
+        // Título
+<span class="fc" id="L43">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="fc" id="L44">        inputPanel.add(new JLabel(&quot;Título:&quot;), gbc);</span>
+        
+<span class="fc" id="L46">        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1.0;</span>
+<span class="fc" id="L47">        tituloField = new JTextField(20);</span>
+<span class="fc" id="L48">        inputPanel.add(tituloField, gbc);</span>
+        
+        // Descripción
+<span class="fc" id="L51">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="fc" id="L52">        inputPanel.add(new JLabel(&quot;Descripción:&quot;), gbc);</span>
+        
+<span class="fc" id="L54">        gbc.gridx = 1; gbc.gridy = 1;</span>
+<span class="fc" id="L55">        descripcionArea = new JTextArea(3, 20);</span>
+<span class="fc" id="L56">        descripcionArea.setLineWrap(true);</span>
+<span class="fc" id="L57">        JScrollPane scrollDesc = new JScrollPane(descripcionArea);</span>
+<span class="fc" id="L58">        inputPanel.add(scrollDesc, gbc);</span>
+        
+        // Prioridad
+<span class="fc" id="L61">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="fc" id="L62">        inputPanel.add(new JLabel(&quot;Prioridad:&quot;), gbc);</span>
+        
+<span class="fc" id="L64">        gbc.gridx = 1; gbc.gridy = 2;</span>
+<span class="fc" id="L65">        prioridadCombo = new JComboBox&lt;&gt;(Prioridad.values());</span>
+<span class="fc" id="L66">        inputPanel.add(prioridadCombo, gbc);</span>
+        
+        // Fecha de vencimiento
+<span class="fc" id="L69">        gbc.gridx = 0; gbc.gridy = 3;</span>
+<span class="fc" id="L70">        inputPanel.add(new JLabel(&quot;Fecha (dd/MM/yyyy):&quot;), gbc);</span>
+        
+<span class="fc" id="L72">        gbc.gridx = 1; gbc.gridy = 3;</span>
+<span class="fc" id="L73">        fechaField = new JTextField(10);</span>
+<span class="fc" id="L74">        inputPanel.add(fechaField, gbc);</span>
+        
+        // Botones
+<span class="fc" id="L77">        JPanel buttonPanel = new JPanel(new FlowLayout());</span>
+<span class="fc" id="L78">        JButton agregarBtn = new JButton(&quot;Agregar Tarea&quot;);</span>
+<span class="fc" id="L79">        JButton completarBtn = new JButton(&quot;Marcar como Completada&quot;);</span>
+<span class="fc" id="L80">        JButton eliminarBtn = new JButton(&quot;Eliminar Tarea&quot;);</span>
+<span class="fc" id="L81">        JButton limpiarBtn = new JButton(&quot;Limpiar Completadas&quot;);</span>
+        
+<span class="pc" id="L83">        agregarBtn.addActionListener(e -&gt; agregarTarea());</span>
+<span class="pc" id="L84">        completarBtn.addActionListener(e -&gt; marcarCompletada());</span>
+<span class="pc" id="L85">        eliminarBtn.addActionListener(e -&gt; eliminarTarea());</span>
+<span class="pc" id="L86">        limpiarBtn.addActionListener(e -&gt; limpiarTareasCompletadas());</span>
+        
+<span class="fc" id="L88">        buttonPanel.add(agregarBtn);</span>
+<span class="fc" id="L89">        buttonPanel.add(completarBtn);</span>
+<span class="fc" id="L90">        buttonPanel.add(eliminarBtn);</span>
+<span class="fc" id="L91">        buttonPanel.add(limpiarBtn);</span>
+        
+        // Lista de tareas
+<span class="fc" id="L94">        listModel = new DefaultListModel&lt;&gt;();</span>
+<span class="fc" id="L95">        tareasList = new JList&lt;&gt;(listModel);</span>
+<span class="fc" id="L96">        tareasList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="fc" id="L97">        JScrollPane scrollList = new JScrollPane(tareasList);</span>
+        
+        // Panel de estadísticas
+<span class="fc" id="L100">        estadisticasLabel = new JLabel(&quot;Total: 0 | Completadas: 0 (0%)&quot;);</span>
+<span class="fc" id="L101">        estadisticasLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));</span>
+        
+        // Organizar componentes en el frame
+<span class="fc" id="L104">        add(inputPanel, BorderLayout.NORTH);</span>
+<span class="fc" id="L105">        add(scrollList, BorderLayout.CENTER);</span>
+<span class="fc" id="L106">        add(buttonPanel, BorderLayout.SOUTH);</span>
+<span class="fc" id="L107">        add(estadisticasLabel, BorderLayout.PAGE_START);</span>
+        
+        // Agregar algunas tareas de ejemplo
+<span class="fc" id="L110">        agregarTareasEjemplo();</span>
+<span class="fc" id="L111">        actualizarLista();</span>
+<span class="fc" id="L112">        actualizarEstadisticas();</span>
+<span class="fc" id="L113">    }</span>
+    
+    private void agregarTarea() {
+<span class="nc" id="L116">        String titulo = tituloField.getText().trim();</span>
+<span class="nc" id="L117">        String descripcion = descripcionArea.getText().trim();</span>
+<span class="nc" id="L118">        Prioridad prioridad = (Prioridad) prioridadCombo.getSelectedItem();</span>
+<span class="nc" id="L119">        String fechaTexto = fechaField.getText().trim();</span>
+        
+        // Validar título
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (!validador.validarTitulo(titulo)) {</span>
+<span class="nc" id="L123">            JOptionPane.showMessageDialog(this, </span>
+                &quot;El título debe tener entre 3 y 100 caracteres&quot;,
+                &quot;Error de validación&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L126">            return;</span>
+        }
+        
+        // Validar descripción
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (!validador.validarDescripcion(descripcion)) {</span>
+<span class="nc" id="L131">            JOptionPane.showMessageDialog(this,</span>
+                &quot;La descripción no puede exceder los 500 caracteres&quot;,
+                &quot;Error de validación&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L134">            return;</span>
+        }
+        
+        // Parsear fecha
+<span class="nc" id="L138">        LocalDate fechaVencimiento = null;</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        if (!fechaTexto.isEmpty()) {</span>
+            try {
+<span class="nc" id="L141">                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L142">                fechaVencimiento = LocalDate.parse(fechaTexto, formatter);</span>
+                
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                if (!validador.validarFechaVencimiento(fechaVencimiento)) {</span>
+<span class="nc" id="L145">                    JOptionPane.showMessageDialog(this,</span>
+                        &quot;La fecha de vencimiento no puede ser en el pasado&quot;,
+                        &quot;Error de validación&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L148">                    return;</span>
+                }
+<span class="nc" id="L150">            } catch (DateTimeParseException e) {</span>
+<span class="nc" id="L151">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Formato de fecha inválido. Use dd/MM/yyyy&quot;,
+                    &quot;Error de formato&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L154">                return;</span>
+<span class="nc" id="L155">            }</span>
+        }
+        
+        // Generar ID único
+<span class="nc" id="L159">        String id = &quot;TAREA_&quot; + System.currentTimeMillis();</span>
+        
+        // Crear y agregar tarea
+<span class="nc" id="L162">        Tarea tarea = new Tarea(id, titulo, descripcion, prioridad, fechaVencimiento);</span>
+        
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (gestor.agregarTarea(tarea)) {</span>
+<span class="nc" id="L165">            actualizarLista();</span>
+<span class="nc" id="L166">            actualizarEstadisticas();</span>
+<span class="nc" id="L167">            limpiarCampos();</span>
+<span class="nc" id="L168">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Tarea agregada exitosamente&quot;,
+                &quot;Éxito&quot;, JOptionPane.INFORMATION_MESSAGE);
+        } else {
+<span class="nc" id="L172">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Error al agregar la tarea&quot;,
+                &quot;Error&quot;, JOptionPane.ERROR_MESSAGE);
+        }
+<span class="nc" id="L176">    }</span>
+    
+    private void marcarCompletada() {
+<span class="nc" id="L179">        int selectedIndex = tareasList.getSelectedIndex();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (selectedIndex == -1) {</span>
+<span class="nc" id="L181">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Seleccione una tarea de la lista&quot;,
+                &quot;Advertencia&quot;, JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L184">            return;</span>
+        }
+        
+<span class="nc" id="L187">        String item = listModel.get(selectedIndex);</span>
+        // Extraer ID de la cadena (asumiendo formato: &quot;ID: valor - Título&quot;)
+<span class="nc" id="L189">        String[] parts = item.split(&quot; - &quot;);</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">        if (parts.length &gt; 0) {</span>
+<span class="nc" id="L191">            String idPart = parts[0];</span>
+<span class="nc" id="L192">            String id = idPart.split(&quot;: &quot;)[1];</span>
+            
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (gestor.marcarTareaCompletada(id)) {</span>
+<span class="nc" id="L195">                actualizarLista();</span>
+<span class="nc" id="L196">                actualizarEstadisticas();</span>
+<span class="nc" id="L197">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Tarea marcada como completada&quot;,
+                    &quot;Éxito&quot;, JOptionPane.INFORMATION_MESSAGE);
+            }
+        }
+<span class="nc" id="L202">    }</span>
+    
+    private void eliminarTarea() {
+<span class="nc" id="L205">        int selectedIndex = tareasList.getSelectedIndex();</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">        if (selectedIndex == -1) {</span>
+<span class="nc" id="L207">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Seleccione una tarea de la lista&quot;,
+                &quot;Advertencia&quot;, JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L210">            return;</span>
+        }
+        
+<span class="nc" id="L213">        String item = listModel.get(selectedIndex);</span>
+<span class="nc" id="L214">        String[] parts = item.split(&quot; - &quot;);</span>
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (parts.length &gt; 0) {</span>
+<span class="nc" id="L216">            String idPart = parts[0];</span>
+<span class="nc" id="L217">            String id = idPart.split(&quot;: &quot;)[1];</span>
+            
+<span class="nc" id="L219">            int confirm = JOptionPane.showConfirmDialog(this,</span>
+                &quot;¿Está seguro de eliminar esta tarea?&quot;,
+                &quot;Confirmar eliminación&quot;, JOptionPane.YES_NO_OPTION);
+            
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            if (confirm == JOptionPane.YES_OPTION) {</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">                if (gestor.eliminarTarea(id)) {</span>
+<span class="nc" id="L225">                    actualizarLista();</span>
+<span class="nc" id="L226">                    actualizarEstadisticas();</span>
+<span class="nc" id="L227">                    JOptionPane.showMessageDialog(this,</span>
+                        &quot;Tarea eliminada exitosamente&quot;,
+                        &quot;Éxito&quot;, JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        }
+<span class="nc" id="L233">    }</span>
+    
+    private void limpiarTareasCompletadas() {
+<span class="nc" id="L236">        int totalAntes = gestor.getTotalTareas();</span>
+<span class="nc" id="L237">        gestor.limpiarTareasCompletadas();</span>
+<span class="nc" id="L238">        actualizarLista();</span>
+<span class="nc" id="L239">        actualizarEstadisticas();</span>
+        
+<span class="nc" id="L241">        int eliminadas = totalAntes - gestor.getTotalTareas();</span>
+<span class="nc" id="L242">        JOptionPane.showMessageDialog(this,</span>
+            &quot;Se eliminaron &quot; + eliminadas + &quot; tareas completadas&quot;,
+            &quot;Información&quot;, JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L245">    }</span>
+    
+    private void actualizarLista() {
+<span class="fc" id="L248">        listModel.clear();</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        for (Tarea tarea : gestor.getTodasTareas()) {</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            String estado = tarea.isCompletada() ? &quot;✓&quot; : &quot;✗&quot;;</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">            String vencida = tarea.estaVencida() ? &quot; [VENCIDA]&quot; : &quot;&quot;;</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">            String fechaStr = tarea.getFechaVencimiento() != null ? </span>
+<span class="fc" id="L253">                tarea.getFechaVencimiento().format(DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;)) : </span>
+<span class="pc" id="L254">                &quot;Sin fecha&quot;;</span>
+            
+<span class="fc" id="L256">            String item = String.format(&quot;ID: %s - %s [%s] %s%s (Vence: %s)&quot;,</span>
+<span class="fc" id="L257">                tarea.getId(), tarea.getTitulo(), tarea.getPrioridad(),</span>
+                estado, vencida, fechaStr);
+<span class="fc" id="L259">            listModel.addElement(item);</span>
+<span class="fc" id="L260">        }</span>
+<span class="fc" id="L261">    }</span>
+    
+    private void actualizarEstadisticas() {
+<span class="fc" id="L264">        int total = gestor.getTotalTareas();</span>
+<span class="fc" id="L265">        int completadas = gestor.getTareasCompletadas();</span>
+<span class="fc" id="L266">        double porcentaje = gestor.getPorcentajeCompletadas();</span>
+<span class="fc" id="L267">        int vencidas = gestor.obtenerTareasVencidas().size();</span>
+        
+<span class="fc" id="L269">        String stats = String.format(</span>
+            &quot;Total: %d | Completadas: %d (%.1f%%) | Pendientes: %d | Vencidas: %d&quot;,
+<span class="fc" id="L271">            total, completadas, porcentaje, total - completadas, vencidas);</span>
+<span class="fc" id="L272">        estadisticasLabel.setText(stats);</span>
+<span class="fc" id="L273">    }</span>
+    
+    private void limpiarCampos() {
+<span class="nc" id="L276">        tituloField.setText(&quot;&quot;);</span>
+<span class="nc" id="L277">        descripcionArea.setText(&quot;&quot;);</span>
+<span class="nc" id="L278">        prioridadCombo.setSelectedIndex(0);</span>
+<span class="nc" id="L279">        fechaField.setText(&quot;&quot;);</span>
+<span class="nc" id="L280">        tituloField.requestFocus();</span>
+<span class="nc" id="L281">    }</span>
+    
+    private void agregarTareasEjemplo() {
+<span class="fc" id="L284">        LocalDate hoy = LocalDate.now();</span>
+        
+<span class="fc" id="L286">        Tarea t1 = new Tarea(&quot;TAREA_1&quot;, &quot;Revisar documentación&quot;, </span>
+<span class="fc" id="L287">            &quot;Revisar la documentación del proyecto&quot;, Prioridad.ALTA, hoy.plusDays(7));</span>
+        
+<span class="fc" id="L289">        Tarea t2 = new Tarea(&quot;TAREA_2&quot;, &quot;Comprar suministros&quot;, </span>
+<span class="fc" id="L290">            &quot;Comprar materiales de oficina&quot;, Prioridad.MEDIA, hoy.plusDays(3));</span>
+        
+<span class="fc" id="L292">        Tarea t3 = new Tarea(&quot;TAREA_3&quot;, &quot;Enviar reporte mensual&quot;, </span>
+<span class="fc" id="L293">            &quot;Preparar y enviar el reporte de actividades&quot;, Prioridad.CRITICA, hoy.plusDays(1));</span>
+        
+<span class="fc" id="L295">        gestor.agregarTarea(t1);</span>
+<span class="fc" id="L296">        gestor.agregarTarea(t2);</span>
+<span class="fc" id="L297">        gestor.agregarTarea(t3);</span>
+        
+        // Marcar una como completada de ejemplo
+<span class="fc" id="L300">        gestor.marcarTareaCompletada(&quot;TAREA_1&quot;);</span>
+<span class="fc" id="L301">    }</span>
+    
+    public static void main(String[] args) {
+<span class="nc" id="L304">        SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L305">            VentanaGestorTareas ventana = new VentanaGestorTareas();</span>
+<span class="nc" id="L306">            ventana.setLocationRelativeTo(null); // Centrar ventana</span>
+<span class="nc" id="L307">            ventana.setVisible(true);</span>
+<span class="nc" id="L308">        });</span>
+<span class="nc" id="L309">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

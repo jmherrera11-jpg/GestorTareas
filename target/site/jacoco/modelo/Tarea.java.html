@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Tarea.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gestor de Tareas</a> &gt; <a href="index.source.html" class="el_package">modelo</a> &gt; <span class="el_source">Tarea.java</span></div><h1>Tarea.java</h1><pre class="source lang-java linenums">package modelo;
+
+import java.time.LocalDate;
+
+public class Tarea {
+    private String id;
+    private String titulo;
+    private String descripcion;
+    private Prioridad prioridad;
+    private LocalDate fechaCreacion;
+    private LocalDate fechaVencimiento;
+    private boolean completada;
+    
+    public Tarea(String id, String titulo, String descripcion, Prioridad prioridad, 
+<span class="fc" id="L15">                 LocalDate fechaVencimiento) {</span>
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        if (id == null || id.trim().isEmpty()) {</span>
+<span class="fc" id="L17">            throw new IllegalArgumentException(&quot;El ID no puede ser nulo o vacío&quot;);</span>
+        }
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (titulo == null || titulo.trim().isEmpty()) {</span>
+<span class="fc" id="L20">            throw new IllegalArgumentException(&quot;El título no puede ser nulo o vacío&quot;);</span>
+        }
+        
+<span class="fc" id="L23">        this.id = id.trim();</span>
+<span class="fc" id="L24">        this.titulo = titulo.trim();</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        this.descripcion = (descripcion != null) ? descripcion.trim() : &quot;&quot;;</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        this.prioridad = (prioridad != null) ? prioridad : Prioridad.MEDIA;</span>
+<span class="fc" id="L27">        this.fechaCreacion = LocalDate.now();</span>
+<span class="fc" id="L28">        this.fechaVencimiento = fechaVencimiento;</span>
+<span class="fc" id="L29">        this.completada = false;</span>
+<span class="fc" id="L30">    }</span>
+    
+    // Getters y setters
+    public String getId() {
+<span class="fc" id="L34">        return id;</span>
+    }
+    
+    public String getTitulo() {
+<span class="fc" id="L38">        return titulo;</span>
+    }
+    
+    public void setTitulo(String titulo) {
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (titulo == null || titulo.trim().isEmpty()) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;El título no puede ser nulo o vacío&quot;);</span>
+        }
+<span class="fc" id="L45">        this.titulo = titulo.trim();</span>
+<span class="fc" id="L46">    }</span>
+    
+    public String getDescripcion() {
+<span class="fc" id="L49">        return descripcion;</span>
+    }
+    
+    public void setDescripcion(String descripcion) {
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        this.descripcion = (descripcion != null) ? descripcion.trim() : &quot;&quot;;</span>
+<span class="fc" id="L54">    }</span>
+    
+    public Prioridad getPrioridad() {
+<span class="fc" id="L57">        return prioridad;</span>
+    }
+    
+    public void setPrioridad(Prioridad prioridad) {
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        this.prioridad = (prioridad != null) ? prioridad : Prioridad.MEDIA;</span>
+<span class="fc" id="L62">    }</span>
+    
+    public LocalDate getFechaCreacion() {
+<span class="nc" id="L65">        return fechaCreacion;</span>
+    }
+    
+    public LocalDate getFechaVencimiento() {
+<span class="fc" id="L69">        return fechaVencimiento;</span>
+    }
+    
+    public void setFechaVencimiento(LocalDate fechaVencimiento) {
+<span class="fc" id="L73">        this.fechaVencimiento = fechaVencimiento;</span>
+<span class="fc" id="L74">    }</span>
+    
+    public boolean isCompletada() {
+<span class="fc" id="L77">        return completada;</span>
+    }
+    
+    public void marcarCompletada() {
+<span class="fc" id="L81">        this.completada = true;</span>
+<span class="fc" id="L82">    }</span>
+    
+    public void marcarPendiente() {
+<span class="fc" id="L85">        this.completada = false;</span>
+<span class="fc" id="L86">    }</span>
+    
+    public boolean estaVencida() {
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (fechaVencimiento == null) {</span>
+<span class="nc" id="L90">            return false;</span>
+        }
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        return LocalDate.now().isAfter(fechaVencimiento) &amp;&amp; !completada;</span>
+    }
+    
+    @Override
+    public String toString() {
+<span class="fc" id="L97">        return String.format(&quot;%s [%s] - %s&quot;, titulo, prioridad, </span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                completada ? &quot;Completada&quot; : &quot;Pendiente&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

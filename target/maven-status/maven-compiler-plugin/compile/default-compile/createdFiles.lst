@@ -1,0 +1,5 @@
+controlador\ValidadorTarea.class
+vista\VentanaGestorTareas.class
+modelo\Tarea.class
+controlador\GestorTareas.class
+modelo\Prioridad.class
